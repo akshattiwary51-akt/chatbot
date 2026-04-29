@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+motor
+pydantic
+pydantic-settings
+python-dotenv
+certifi
+passlib[bcrypt]
+PyJWT
+python-multipart
+websockets
+# Optional proprietary SDK is intentionally not pinned here.
+# services/ai.py includes a local fallback when it's unavailable.
