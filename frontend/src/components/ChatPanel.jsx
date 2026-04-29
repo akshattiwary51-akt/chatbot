@@ -11,43 +11,66 @@ export default function ChatPanel({ conversation, asAgent = false, onChange }) {
   const [typing, setTyping] = useState(false);
   const wsRef = useRef(null);
   const scrollRef = useRef(null);
+  const onChangeRef = useRef(onChange);
 
   const cid = conversation?.id;
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   // Load history
   useEffect(() => {
     if (!cid) return;
+    let cancelled = false;
     (async () => {
       const { data } = await client.get(`/chat/conversations/${cid}/messages`);
-      setMessages(data);
+      if (!cancelled) setMessages(data);
     })();
+    return () => { cancelled = true; };
   }, [cid]);
 
   // WebSocket
   useEffect(() => {
     if (!cid) return;
     const token = localStorage.getItem("hd_token");
+    if (!token) return;
     const wsUrl = BACKEND_URL.replace(/^http/, "ws") + `/api/ws/chat/${cid}?token=${token}`;
-    const ws = new WebSocket(wsUrl);
-    wsRef.current = ws;
+    let ws = null;
+    let cancelled = false;
 
-    ws.onmessage = (e) => {
-      const ev = JSON.parse(e.data);
-      if (ev.type ===  "message ") {
-        setTyping(false);
-        const m = ev.message;
-        setMessages((prev) => prev.some((x) => x.id === m.id) ? prev : [...prev, m]);
-        if (onChange) onChange();
-      } else if (ev.type ===  "typing ") {
-        setTyping(true);
-        setTimeout(() => setTyping(false), 4000);
-      } else if (ev.type ===  "escalated ") {
-        if (onChange) onChange();
+    const connectTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      ws = new WebSocket(wsUrl);
+      wsRef.current = ws;
+
+      ws.onmessage = (e) => {
+        const ev = JSON.parse(e.data);
+        if (ev.type === "message") {
+          setTyping(false);
+          const m = ev.message;
+          setMessages((prev) => prev.some((x) => x.id === m.id) ? prev : [...prev, m]);
+          if (onChangeRef.current) onChangeRef.current();
+        } else if (ev.type === "typing") {
+          setTyping(true);
+          setTimeout(() => setTyping(false), 4000);
+        } else if (ev.type === "escalated") {
+          if (onChangeRef.current) onChangeRef.current();
+        }
+      };
+      ws.onclose = () => {
+        if (wsRef.current === ws) wsRef.current = null;
+      };
+    }, 0);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(connectTimer);
+      if (ws && (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN)) {
+        ws.close();
       }
     };
-    ws.onclose = () => { wsRef.current = null; };
-    return () => ws.close();
-  }, [cid, onChange]);
+  }, [cid]);
 
   // Auto-scroll
   useEffect(() => {
@@ -94,7 +117,7 @@ export default function ChatPanel({ conversation, asAgent = false, onChange }) {
           <p style={{ fontWeight: 500, fontSize: 15 }} data-testid= "chat-title ">{conversation.title}</p>
           <div style={{ display:  "flex ", alignItems:  "center ", gap: 8, marginTop: 4 }}>
             <span className= "badge " data-testid= "chat-status ">
-              {status ===  "bot " ?  "Bot · live " : status ===  "human " ?  "Human handover " :  "Closed "}
+              {status === "bot" ? "Bot · live" : status === "human" ? "Human handover" : "Closed"}
             </span>
             {sentiment && (
               <span className= "badge " data-testid= "chat-sentiment ">
@@ -113,11 +136,11 @@ export default function ChatPanel({ conversation, asAgent = false, onChange }) {
       <div ref={scrollRef} className= "scroll-area " style={{ flex: 1, padding:  "20px 22px ",
             display:  "flex ", flexDirection:  "column ", gap: 10, background:  "var(--paper) " }}>
         {messages.map((m) => {
-          if (m.role ===  "system ")
+          if (m.role === "system")
             return <div key={m.id} className= "bubble bubble-system " data-testid= "msg-system ">{m.text}</div>;
-          if (m.role ===  "agent ")
+          if (m.role === "agent")
             return <div key={m.id} className= "bubble bubble-agent " data-testid= "msg-agent "><strong>Agent · </strong>{m.text}</div>;
-          if (m.role ===  "user ")
+          if (m.role === "user")
             return <div key={m.id} className= "bubble bubble-user " data-testid= "msg-user ">{m.text}</div>;
           return <div key={m.id} className= "bubble bubble-bot " data-testid= "msg-bot ">{m.text}</div>;
         })}

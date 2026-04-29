@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from  "react";
+import { useEffect, useRef, useState, useCallback } from  "react";
 import { useAuth } from  "../context/AuthContext";
 import client from  "../lib/api";
 import Navbar from  "../components/Navbar";
@@ -8,21 +8,29 @@ export default function CustomerChat() {
   const { user } = useAuth();
   const [conversations, setConversations] = useState([]);
   const [active, setActive] = useState(null);
+  const loadingRef = useRef(false);
 
   const load = useCallback(async () => {
-    const { data } = await client.get("/chat/conversations");
-    setConversations(data);
-    if (!active && data.length === 0) {
-      const { data: c } = await client.post("/chat/conversations");
-      setConversations([c]);
-      setActive(c);
-    } else if (!active && data.length > 0) {
-      setActive(data[0]);
-    } else if (active) {
-      const updated = data.find((x) => x.id === active.id);
-      if (updated) setActive(updated);
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+    try {
+      const { data } = await client.get("/chat/conversations");
+      if (data.length === 0) {
+        const { data: c } = await client.post("/chat/conversations");
+        setConversations([c]);
+        setActive(c);
+        return;
+      }
+
+      setConversations(data);
+      setActive((current) => {
+        if (!current) return data[0];
+        return data.find((x) => x.id === current.id) || data[0];
+      });
+    } finally {
+      loadingRef.current = false;
     }
-  }, [active]);
+  }, []);
 
   useEffect(() => { if (user) load(); }, [user, load]);
 

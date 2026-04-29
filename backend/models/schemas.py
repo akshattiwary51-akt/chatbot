@@ -38,13 +38,13 @@ class AuthResponse(BaseModel):
 
 
 # ---------- CHAT ----------
-Sentiment = Literal[ "positive ",  "neutral ",  "negative ",  "angry "]
+Sentiment = Literal["positive", "neutral", "negative", "angry"]
 Intent = Literal[
-     "ORDER_STATUS ",  "REFUND ",  "RETURN ",  "SHIPPING ",  "PAYMENT ",
-     "PRODUCT ",  "ACCOUNT ",  "FAQ ",  "COMPLAINT ",  "ESCALATE ",  "OTHER ",
+    "ORDER_STATUS", "REFUND", "RETURN", "SHIPPING", "PAYMENT",
+    "PRODUCT", "ACCOUNT", "FAQ", "COMPLAINT", "ESCALATE", "OTHER",
 ]
-Priority = Literal[ "low ",  "medium ",  "high ",  "urgent "]
-TicketStatus = Literal[ "open ",  "in_progress ",  "resolved ",  "closed "]
+Priority = Literal["low", "medium", "high", "urgent"]
+TicketStatus = Literal["open", "in_progress", "resolved", "closed"]
 
 
 class ConversationOut(BaseModel):
@@ -52,7 +52,7 @@ class ConversationOut(BaseModel):
     user_id: str
     user_name: str
     title: str
-    status: Literal[ "bot ",  "human ",  "closed "]
+    status: Literal["bot", "human", "closed"]
     last_intent: Optional[Intent] = None
     last_sentiment: Optional[Sentiment] = None
     escalated: bool = False
@@ -69,7 +69,7 @@ class MessageIn(BaseModel):
 class MessageOut(BaseModel):
     id: str
     conversation_id: str
-    role: Literal[ "user ",  "assistant ",  "agent ",  "system "]
+    role: Literal["user", "assistant", "agent", "system"]
     text: str
     intent: Optional[Intent] = None
     sentiment: Optional[Sentiment] = None
@@ -81,8 +81,8 @@ class TicketCreate(BaseModel):
     conversation_id: str
     subject: str = Field(min_length=3, max_length=200)
     description: str = Field(min_length=3, max_length=4000)
-    priority: Priority =  "medium "
-    category: Intent =  "COMPLAINT "
+    priority: Priority = "medium"
+    category: Intent = "COMPLAINT"
 
 
 class TicketOut(BaseModel):

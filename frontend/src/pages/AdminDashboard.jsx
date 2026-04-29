@@ -4,8 +4,8 @@ import client, { BACKEND_URL } from  "../lib/api";
 import Navbar from  "../components/Navbar";
 import ChatPanel from  "../components/ChatPanel";
 
-const priorityClass = (p) => p ===  "urgent " ?  "badge-bad " : p ===  "high " ?  "badge-pulse " :
-                              p ===  "medium " ?  "badge-warn " :  "badge-info ";
+const priorityClass = (p) => p === "urgent" ? "badge-bad" : p === "high" ? "badge-pulse" :
+                              p === "medium" ? "badge-warn" : "badge-info";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -28,7 +28,7 @@ export default function AdminDashboard() {
 
   // Admin live feed
   useEffect(() => {
-    if (!user || (user.role !==  "admin " && user.role !==  "agent ")) return;
+    if (!user || (user.role !== "admin" && user.role !== "agent")) return;
     const token = localStorage.getItem("hd_token");
     const ws = new WebSocket(BACKEND_URL.replace(/^http/, "ws") + `/api/ws/admin?token=${token}`);
     ws.onmessage = () => load();
@@ -45,7 +45,7 @@ export default function AdminDashboard() {
   };
 
   if (user === undefined) return null;
-  if (!user || (user.role !==  "admin " && user.role !==  "agent "))
+  if (!user || (user.role !== "admin" && user.role !== "agent"))
     return <div className= "container-app " style={{ padding: 80 }}>Admin only.</div>;
 
   return (
@@ -115,7 +115,7 @@ export default function AdminDashboard() {
               </div>
             </aside>
             <div style={{ display:  "flex ", flexDirection:  "column " }}>
-              {active && active.status !==  "human " && (
+              {active && active.status !== "human" && (
                 <div style={{ padding: 12, borderBottom:  "1px solid var(--line) ",
                       background:  "var(--paper-2) ", display:  "flex ", justifyContent:  "flex-end " }}>
                   <button className= "btn btn-pulse btn-sm " onClick={() => takeOver(active.id)}
@@ -156,10 +156,10 @@ export default function AdminDashboard() {
                               value={t.status}
                               onChange={(e) => updateTicket(t.id, { status: e.target.value })}
                               data-testid={`ticket-status-${t.id}`}>
-                        <option value= "open ">open</option>
-                        <option value= "in_progress ">in_progress</option>
-                        <option value= "resolved ">resolved</option>
-                        <option value= "closed ">closed</option>
+                        <option value= "open">open</option>
+                        <option value= "in_progress">in_progress</option>
+                        <option value= "resolved">resolved</option>
+                        <option value= "closed">closed</option>
                       </select>
                     </td>
                     <td style={{ padding: 14, fontSize: 12, color:  "var(--muted) " }} className= "font-mono ">
